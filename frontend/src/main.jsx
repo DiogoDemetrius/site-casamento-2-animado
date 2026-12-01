@@ -6,6 +6,7 @@ import { AuthProvider } from './context/AuthContext.jsx';
 import { SiteConfigProvider } from './context/SiteConfigContext.jsx';
 import './styles/base.css';
 import './styles/public.css';
+import './styles/premium.css';
 import './styles/admin.css';
 import './styles/immersive.css';
 

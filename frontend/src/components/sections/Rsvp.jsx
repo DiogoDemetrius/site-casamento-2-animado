@@ -6,6 +6,7 @@ import Button from '../ui/Button.jsx';
 import Field from '../ui/Field.jsx';
 import Reveal from '../ui/Reveal.jsx';
 import SectionHeading from '../ui/SectionHeading.jsx';
+import Sprig from '../ui/Sprig.jsx';
 
 const EMPTY = { name: '', phone: '', attending: true, adults: 1, children: 0, dietary: '', notes: '' };
 
@@ -47,13 +48,20 @@ export default function Rsvp({ settings }) {
     }
   }
 
-  const deadline = settings.prazo ? `Confirme até ${formatDateOnly(settings.prazo)}.` : '';
-
   return (
-    <section id="presenca" className="section">
-      <div className="container container--narrow">
-        <SectionHeading eyebrow="RSVP" title="Confirme sua presença" text={[settings.texto, deadline].filter(Boolean).join(' ')} />
-        <Reveal as="form" className="form" onSubmit={handleSubmit} noValidate={false}>
+    <section id="presenca" className="section rsvp-section">
+      <div className="container rsvp">
+        <div className="rsvp__intro">
+          <SectionHeading eyebrow="RSVP" title="Você vem celebrar com a gente?" text={settings.texto} align="left" />
+          {settings.prazo && (
+            <Reveal className="rsvp__deadline">
+              <span className="rsvp__deadline-label">Confirme até</span>
+              <span className="rsvp__deadline-date">{formatDateOnly(settings.prazo)}</span>
+              <Sprig className="rsvp__sprig" />
+            </Reveal>
+          )}
+        </div>
+        <Reveal as="form" className="form rsvp__card" onSubmit={handleSubmit} noValidate={false}>
           <div className="segmented" role="radiogroup" aria-label="Você vai ao casamento?">
             {[
               [true, 'Estarei presente'],

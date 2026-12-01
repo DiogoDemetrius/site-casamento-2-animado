@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { formatLongDate } from '../../utils/format.js';
+import Sprig from '../ui/Sprig.jsx';
 
 export default function Footer({ config, monogram }) {
   const { casal, evento, textos, contato } = config;
@@ -8,8 +9,11 @@ export default function Footer({ config, monogram }) {
       <div className="container footer__inner">
         <span className="footer__monogram">{monogram}</span>
         <p className="footer__names">
-          {casal.pessoa1} <span className="amp">&amp;</span> {casal.pessoa2}
+          <span>{casal.pessoa1}</span>
+          <span className="amp">&amp;</span>
+          <span>{casal.pessoa2}</span>
         </p>
+        <Sprig className="footer__sprig" />
         <p className="footer__date">
           {formatLongDate(evento.data)} · {evento.cidade}
         </p>

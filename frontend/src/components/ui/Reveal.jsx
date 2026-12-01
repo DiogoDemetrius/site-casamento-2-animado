@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 
 /** Faz o conteúdo surgir suavemente quando entra na tela (respeita prefers-reduced-motion via CSS). */
-export default function Reveal({ as: Tag = 'div', delay = 0, className = '', children, ...props }) {
+export default function Reveal({ as: Tag = 'div', delay = 0, className = '', style, children, ...props }) {
   const ref = useRef(null);
   const [visible, setVisible] = useState(false);
 
@@ -28,7 +28,7 @@ export default function Reveal({ as: Tag = 'div', delay = 0, className = '', chi
     <Tag
       ref={ref}
       className={`reveal ${visible ? 'is-visible' : ''} ${className}`}
-      style={{ transitionDelay: `${delay}ms` }}
+      style={{ transitionDelay: `${delay}ms`, ...style }}
       {...props}
     >
       {children}

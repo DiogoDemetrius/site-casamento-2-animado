@@ -1,5 +1,8 @@
 import CakeStory from '../components/immersive/CakeStory.jsx';
 import EnvelopeIntro from '../components/immersive/EnvelopeIntro.jsx';
+import Marquee from '../components/immersive/Marquee.jsx';
+import SmoothScroll from '../components/immersive/SmoothScroll.jsx';
+import { formatLongDate } from '../utils/format.js';
 import Footer from '../components/layout/Footer.jsx';
 import Navbar from '../components/layout/Navbar.jsx';
 import Gallery from '../components/sections/Gallery.jsx';
@@ -32,6 +35,7 @@ export default function PublicSite() {
 
   return (
     <>
+      <SmoothScroll />
       <Navbar monogram={monogram} links={links} hideDuringId="inicio" />
       <main>
         <EnvelopeIntro config={config} monogram={monogram} />
@@ -40,12 +44,14 @@ export default function PublicSite() {
         ) : (
           <Story items={config.historia} />
         )}
+        <Marquee items={[`${config.casal.pessoa1} & ${config.casal.pessoa2}`, formatLongDate(config.evento.data), config.evento.cidade]} />
         <Venues venues={config.locais} dressCode={config.traje} schedule={config.cronograma} />
         <Rsvp settings={config.rsvp} />
         <Gifts settings={config.presentes} />
         <Info items={config.informacoes} />
         <Messages settings={config.recados} />
         <Gallery settings={config.galeria} />
+        <Marquee items={['Com amor', `${config.casal.pessoa1} & ${config.casal.pessoa2}`, 'Até lá']} tone="dark" direction={-1} />
       </main>
       <Footer config={config} monogram={monogram} />
     </>

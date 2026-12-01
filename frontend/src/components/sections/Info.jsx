@@ -8,7 +8,7 @@ export default function Info({ items }) {
     <section id="informacoes" className="section">
       <div className="container">
         <SectionHeading eyebrow="Para os convidados" title="Informações úteis" />
-        <div className="info">
+        <div className="info" data-lenis-prevent-touch>
           {items.map((item, index) => (
             <Reveal key={item.titulo} className="info__item" delay={index * 80}>
               <span className="info__icon">

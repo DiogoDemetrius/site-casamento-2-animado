@@ -10,6 +10,32 @@ const LETTER_WIDTH = 0.92;
 const LETTER_HEIGHT = 0.86;
 const LETTER_TOP = 0.07;
 
+// Luzes desfocadas do fundo: [x, y, tamanho, atraso]
+const BOKEH = [
+  ['8%', '18%', '140px', '0s'],
+  ['72%', '10%', '90px', '-6s'],
+  ['82%', '62%', '170px', '-3s'],
+  ['14%', '70%', '110px', '-9s'],
+  ['48%', '84%', '80px', '-12s'],
+];
+
+/** Raminho de folhas em traço fino (decora a capa acima e abaixo dos nomes). */
+function Sprig({ bottom = false }) {
+  return (
+    <svg className={`intro__sprig ${bottom ? 'intro__sprig--bottom' : ''}`} viewBox="0 0 220 40" aria-hidden="true">
+      <path d="M10 26 C60 26 90 18 110 10 C130 18 160 26 210 26" />
+      <path d="M110 10 C108 4 112 0 116 2 C116 7 113 9 110 10Z" />
+      {[40, 64, 88].map((x, i) => (
+        <g key={x}>
+          <path d={`M${x} ${24 - i * 3} c-6 -8 2 -14 8 -12 c0 7 -4 11 -8 12z`} />
+          <path d={`M${220 - x} ${24 - i * 3} c6 -8 -2 -14 -8 -12 c0 7 4 11 8 12z`} />
+        </g>
+      ))}
+      <circle cx="110" cy="30" r="2" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}
+
 /**
  * Abertura imersiva: enquanto a pessoa rola, o lacre quebra, a aba abre, o convite sai do
  * envelope e se expande até virar a capa do site (nomes, data e contagem regressiva).
@@ -30,7 +56,10 @@ export default function EnvelopeIntro({ config, monogram }) {
     sealLeft: useRef(null),
     sealRight: useRef(null),
     letter: useRef(null),
+    shine: useRef(null),
+    flapShadow: useRef(null),
     letterContent: useRef(null),
+    pocketGrain: useRef(null),
     hero: useRef(null),
     heroFrame: useRef(null),
     heroContent: useRef(null),
@@ -40,7 +69,7 @@ export default function EnvelopeIntro({ config, monogram }) {
   useLayoutEffect(() => {
     if (staticMode) return undefined;
     const r = Object.fromEntries(Object.entries(refs).map(([key, ref]) => [key, ref.current]));
-    const envelopeParts = [r.back, r.pocket, r.flap];
+    const envelopeParts = [r.back, r.pocket, r.pocketGrain, r.flap, r.flapShadow];
 
     const ctx = gsap.context(() => {
       const envHeight = () => r.group.offsetHeight;
@@ -89,6 +118,7 @@ export default function EnvelopeIntro({ config, monogram }) {
         .to(r.sealLeft, { xPercent: -40, yPercent: 70, rotate: -24, autoAlpha: 0, duration: 0.12, ease: 'power2.in' }, 0.06)
         .to(r.sealRight, { xPercent: 45, yPercent: 80, rotate: 30, autoAlpha: 0, duration: 0.12, ease: 'power2.in' }, 0.07)
         // 3. A aba abre; quando fica de lado (invisível), passa para trás do convite
+        .to(r.flapShadow, { autoAlpha: 0, duration: 0.06 }, 0.14)
         .to(r.flap, { rotateX: 180, duration: 0.2, ease: 'power2.inOut' }, 0.14)
         .set(r.flap, { zIndex: 1 }, 0.24)
         // 4. O convite sobe e o envelope desce: o convite termina no centro da tela.
@@ -96,6 +126,7 @@ export default function EnvelopeIntro({ config, monogram }) {
         .to(r.group, { y: rise, duration: 0.26, ease: 'power2.inOut' }, 0.34)
         .to(r.letter, { y: () => -rise(), duration: 0.26, ease: 'power2.inOut' }, 0.34)
         .to(r.letterContent, { autoAlpha: 1, duration: 0.1 }, 0.46)
+        .fromTo(r.shine, { xPercent: 0 }, { xPercent: 420, duration: 0.16, ease: 'power1.inOut' }, 0.44)
         .set(r.letter, { zIndex: 6 }, 0.6)
         // o envelope sai por baixo da tela (sem transparência, que deixava o papel acinzentado)
         .to(envelopeParts, { y: () => rise() + window.innerHeight, duration: 0.1, ease: 'power2.in' }, 0.56)
@@ -131,6 +162,9 @@ export default function EnvelopeIntro({ config, monogram }) {
     >
       <div className="intro__stage" ref={refs.stage}>
         <div className="intro__backdrop" aria-hidden="true">
+          {BOKEH.map(([x, y, size, delay]) => (
+            <span key={`${x}-${y}`} className="bokeh" style={{ '--x': x, '--y': y, '--s': size, '--d': delay }} />
+          ))}
           {Array.from({ length: 9 }, (_, i) => (
             <span key={i} className="petal" style={{ '--i': i }} />
           ))}
@@ -140,11 +174,13 @@ export default function EnvelopeIntro({ config, monogram }) {
           <>
             <div className="envelope" ref={refs.group} aria-hidden="true">
               <div className="envelope__back" ref={refs.back} />
+              <div className="envelope__flap-shadow" ref={refs.flapShadow} />
               <div className="envelope__flap" ref={refs.flap}>
                 <div className="envelope__flap-face envelope__flap-face--out" />
                 <div className="envelope__flap-face envelope__flap-face--in" />
               </div>
               <div className="letter" ref={refs.letter}>
+                <span className="letter__shine" ref={refs.shine} />
                 <div className="letter__content" ref={refs.letterContent}>
                   <span className="letter__mono">{monogram}</span>
                   <p className="letter__names">
@@ -173,6 +209,7 @@ export default function EnvelopeIntro({ config, monogram }) {
                 <polygon points="0,100 70,46 140,100" fill="url(#pocket-bottom)" />
                 <polyline points="0,100 70,46 140,100" fill="none" stroke="#000" strokeOpacity="0.08" strokeWidth="0.4" />
               </svg>
+              <div className="envelope__pocket-grain" ref={refs.pocketGrain} />
               <WaxSeal color={envelope.lacre} monogram={monogram} leftRef={refs.sealLeft} rightRef={refs.sealRight} />
             </div>
 
@@ -186,6 +223,7 @@ export default function EnvelopeIntro({ config, monogram }) {
         <div className="intro__hero" ref={refs.hero}>
           <div className="intro__hero-frame" ref={refs.heroFrame} aria-hidden="true" />
           <div className="intro__hero-content container" ref={refs.heroContent}>
+            <Sprig />
             <p className="intro__eyebrow">{textos.saudacao}</p>
             <h1 className="intro__names">
               <span>{casal.pessoa1}</span>
@@ -198,6 +236,7 @@ export default function EnvelopeIntro({ config, monogram }) {
               <span>{evento.cidade}</span>
             </p>
             <Countdown target={evento.data} />
+            <Sprig bottom />
           </div>
         </div>
       </div>

@@ -61,7 +61,7 @@ export default function Navbar({ monogram, links, hideDuringId }) {
         >
           <Icon name={open ? 'close' : 'menu'} />
         </button>
-        <nav id="menu-principal" className={`navbar__links ${open ? 'is-open' : ''}`} aria-label="Seções do site">
+        <nav data-lenis-prevent id="menu-principal" className={`navbar__links ${open ? 'is-open' : ''}`} aria-label="Seções do site">
           {links.map((link) => (
             <a key={link.href} href={link.href} onClick={() => setOpen(false)}>
               {link.label}

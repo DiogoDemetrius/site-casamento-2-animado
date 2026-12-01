@@ -7,7 +7,12 @@ a abertura e a história por animações que acontecem enquanto o convidado rola
 - **Abertura com envelope**: o lacre de cera se quebra, a aba abre, o convite sai do envelope e se
   expande até virar a capa do site, com os nomes, a data e a contagem regressiva.
 - **Nossa história com bolo 3D**: cada andar do bolo cai e encaixa enquanto um momento da história do
-  casal aparece ao lado; no fim, flores e as alianças pousam no topo.
+  casal aparece ao lado; no fim, rosas de açúcar, alianças (uma com diamante) e brilho dourado no topo.
+- **Seções com linguagem própria**: títulos que sobem palavra por palavra, raminhos desenhados como
+  caneta, letreiros que deslizam entre as seções, locais em arcos com ilustrações, programação do dia
+  com linha dourada que acompanha o scroll, cartões de presente com reflexo, recados num cartão de
+  papel com lacre, galeria com polaroids e rodapé com os nomes em destaque.
+- **Rolagem suave** (Lenis) sincronizada com as animações.
 
 Como no projeto base, cada novo site é uma cópia deste repositório com **dois arquivos editados**:
 `config/site.config.json` (conteúdo, visual e animações) e `.env` (senhas, chave Pix e portas).
@@ -37,7 +42,7 @@ A parte pública **nunca** mostra valores totais nem quem contribuiu.
 | Camada | Tecnologia |
 |---|---|
 | Frontend | React 19 + Vite, React Router, CSS puro com variáveis (tema vem da configuração) |
-| Animações | GSAP + ScrollTrigger (envelope), Three.js com React Three Fiber e Drei (bolo 3D) |
+| Animações | GSAP + ScrollTrigger, Lenis (rolagem suave), Three.js com React Three Fiber e Drei (bolo 3D) |
 | Backend | Node.js 22 + Express 5, arquitetura MVC (models, services, controllers, routes) |
 | Banco | PostgreSQL 16 |
 | Autenticação | Senha com hash bcrypt + JWT (HS256) |
@@ -194,11 +199,18 @@ de modelo para baixar. Cada item de `historia` (até 4) vira um andar; o roteiro
 `cakeTimeline.js`. A câmera faz uma órbita lenta e se afasta no celular para o bolo caber na tela.
 
 Desempenho e acessibilidade:
-- o three.js só é baixado quando a seção está chegando (~265 KB gzip, separado do resto do site);
-- o 3D pausa quando a seção sai da tela;
+- o three.js só é baixado quando a seção está chegando (~270 KB gzip, separado do resto do site);
+- o 3D pausa quando a seção sai da tela e reduz a resolução sozinho se o aparelho não sustentar a
+  taxa de quadros (`PerformanceMonitor`);
+- a rolagem suave vale para mouse e trackpad; no toque do celular a rolagem continua nativa;
 - com "reduzir movimento" ativado no aparelho, ou sem WebGL, o site mostra a capa direto e a
   história em lista, sem animação;
 - para desligar o bolo e usar a história clássica: `"imersivo": { "bolo": { "ativo": false } }`.
+
+### Estilo das seções
+`styles/premium.css` (carregado depois de `public.css`) concentra o visual desta versão: títulos com
+máscara por palavra (`SectionHeading`), raminho `Sprig`, letreiro `Marquee`, linha do tempo da
+programação (`Venues.jsx`), cartões de presente com inclinação no mouse (`useTilt`) e textura de papel.
 
 ## Como funciona o Pix
 

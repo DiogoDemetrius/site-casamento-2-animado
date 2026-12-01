@@ -3,6 +3,7 @@ import { PublicApi } from '../../api/client.js';
 import Alert from '../ui/Alert.jsx';
 import Button from '../ui/Button.jsx';
 import Field from '../ui/Field.jsx';
+import Icon from '../ui/Icon.jsx';
 import Reveal from '../ui/Reveal.jsx';
 import SectionHeading from '../ui/SectionHeading.jsx';
 
@@ -29,7 +30,10 @@ export default function Messages({ settings }) {
     <section id="recados" className="section section--tinted">
       <div className="container container--narrow">
         <SectionHeading eyebrow="Recados" title="Deixe uma mensagem" text={settings.texto} />
-        <Reveal as="form" className="form" onSubmit={handleSubmit}>
+        <Reveal as="form" className="form note-card" onSubmit={handleSubmit}>
+          <span className="note-card__stamp" aria-hidden="true">
+            <Icon name="heart" size={22} strokeWidth={1.2} />
+          </span>
           <Field label="Seu nome" value={form.author} onChange={(e) => setForm({ ...form, author: e.target.value })} required minLength={2} maxLength={120} />
           <Field as="textarea" label="Mensagem" rows={4} value={form.body} onChange={(e) => setForm({ ...form, body: e.target.value })} required minLength={2} maxLength={600} />
           <Button type="submit" loading={status.loading} className="form__submit">

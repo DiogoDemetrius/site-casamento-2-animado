@@ -20,8 +20,8 @@ export default function FreeValueCard({ limits, onSelect, delay }) {
 
   return (
     <Reveal as="form" className="gift gift--free" delay={delay} onSubmit={handleSubmit}>
-      <span className="gift__icon">
-        <Icon name="heart" size={30} />
+      <span className="gift__icon gift__icon--free">
+        <Icon name="heart" size={30} strokeWidth={1.1} />
       </span>
       <h3 className="gift__title">Valor livre</h3>
       <p className="gift__text">Você escolhe quanto quer enviar.</p>

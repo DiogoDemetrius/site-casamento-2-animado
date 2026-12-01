@@ -16,6 +16,7 @@ export default function Modal({ open, onClose, title, children, className = '' }
     <dialog
       ref={ref}
       className={`modal ${className}`}
+      data-lenis-prevent
       onClose={onClose}
       onClick={(event) => event.target === ref.current && onClose()}
       aria-label={title}

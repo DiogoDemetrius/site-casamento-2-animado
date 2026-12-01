@@ -1,0 +1,9 @@
+{
+  "name": "site-casamento-2-animado",
+  "private": true,
+  "type": "module",
+  "description": "Raiz usada no deploy da Vercel: a função em api/ usa o backend e o build publica o frontend.",
+  "engines": {
+    "node": "22.x"
+  }
+}

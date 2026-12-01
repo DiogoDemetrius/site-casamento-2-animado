@@ -1,0 +1,579 @@
+openapi: 3.0.3
+info:
+  title: API - Site de Casamento
+  version: 1.0.0
+  description: |
+    API do site de casamento: configuração pública do site, lista de presentes com Pix,
+    confirmação de presença, recados e área restrita do casal.
+
+    **Autenticação:** as rotas `/auth/me`, `/auth/password` e todas as rotas `/admin/*` exigem
+    o cabeçalho `Authorization: Bearer <token>`, obtido em `POST /auth/login`.
+
+    **Valores em dinheiro:** a API recebe e devolve reais como número (ex.: `350` ou `99.9`).
+    No banco, os valores ficam em centavos.
+servers:
+  - url: /api
+tags:
+  - name: Público
+    description: Rotas usadas pelos convidados. Não devolvem totais nem dados de outros convidados.
+  - name: Autenticação
+  - name: Painel do casal
+    description: Rotas restritas (JWT).
+  - name: Sistema
+
+paths:
+  /health:
+    get:
+      tags: [Sistema]
+      summary: Verifica se a API e o banco estão no ar
+      responses:
+        '200':
+          description: Tudo certo
+          content:
+            application/json:
+              example: { status: ok, database: ok }
+        '503':
+          description: Banco indisponível
+          content:
+            application/json:
+              example: { status: degraded, database: unavailable }
+
+  /config:
+    get:
+      tags: [Público]
+      summary: Configuração pública do site (textos, cores, fontes, locais, cronograma...)
+      description: Conteúdo do arquivo `config/site.config.json`, sem a lista inicial de presentes.
+      responses:
+        '200':
+          description: Configuração do site
+          content:
+            application/json:
+              schema: { type: object }
+              example:
+                casal: { pessoa1: Ana, pessoa2: Pedro, monograma: A&P }
+                evento: { data: '2027-09-12T16:00:00-03:00', cidade: Brasília }
+                presentes: { texto: '...', valorLivre: { ativo: true, minimo: 10, maximo: 50000 } }
+
+  /gifts:
+    get:
+      tags: [Público]
+      summary: Lista os presentes ativos
+      responses:
+        '200':
+          description: Presentes disponíveis
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/PublicGift' }
+              example:
+                - { id: 1, title: Jogo de panelas, description: Para a gente cozinhar junto., price: 350, icon: pan }
+
+  /pix/charges:
+    post:
+      tags: [Público]
+      summary: Gera o QR Code e o Pix copia e cola de um presente ou de um valor livre
+      description: |
+        Envie **giftId** (o valor vem do banco, nunca do navegador) **ou** **amount** (valor livre,
+        limitado pelos mínimos e máximos da configuração). Nada é gravado no banco nesta etapa.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                giftId: { type: integer, example: 1 }
+                amount: { type: number, example: 150 }
+            examples:
+              presente: { value: { giftId: 1 } }
+              valorLivre: { value: { amount: 150 } }
+      responses:
+        '201':
+          description: Cobrança gerada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PixCharge' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+
+  /contributions:
+    post:
+      tags: [Público]
+      summary: Convidado avisa que fez o Pix ("Já fiz o Pix")
+      description: |
+        Registra a contribuição como **pending**. O casal confirma no painel depois de conferir o extrato.
+        A resposta não traz totais nem dados de outros convidados.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [guestName]
+              properties:
+                giftId: { type: integer, example: 1 }
+                amount: { type: number, example: 150 }
+                guestName: { type: string, example: Maria Silva }
+                message: { type: string, example: Felicidades ao casal! }
+                txid: { type: string, example: CAS3F9A1B2C4D5E6F7A8B }
+      responses:
+        '201':
+          description: Aviso registrado
+          content:
+            application/json:
+              example: { id: 12, status: pending }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+
+  /rsvps:
+    post:
+      tags: [Público]
+      summary: Confirma (ou atualiza) a presença de um convidado
+      description: O nome é a chave. Enviar de novo com o mesmo nome atualiza a resposta (status 200).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RsvpInput' }
+            example: { name: João Souza, phone: '(61) 90000-0000', attending: true, adults: 2, children: 1, dietary: Vegetariano }
+      responses:
+        '201':
+          description: Confirmação criada
+          content:
+            application/json:
+              example: { id: 5, attending: true, updated: false }
+        '200':
+          description: Confirmação existente atualizada
+          content:
+            application/json:
+              example: { id: 5, attending: true, updated: true }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+
+  /messages:
+    post:
+      tags: [Público]
+      summary: Envia um recado privado para o casal
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [author, body]
+              properties:
+                author: { type: string, example: Tia Lúcia }
+                body: { type: string, example: Que vocês sejam muito felizes! }
+      responses:
+        '201':
+          description: Recado enviado
+          content:
+            application/json:
+              example: { id: 3 }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+
+  /auth/login:
+    post:
+      tags: [Autenticação]
+      summary: Login do casal
+      description: Limite de 10 tentativas com erro a cada 15 minutos por IP.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: { type: string, format: email, example: casal@exemplo.com }
+                password: { type: string, example: troque-esta-senha }
+      responses:
+        '200':
+          description: Autenticado
+          content:
+            application/json:
+              example:
+                token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+                expiresAt: '2026-11-29T20:00:00.000Z'
+                user: { id: 1, name: Ana e Pedro, email: casal@exemplo.com }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+
+  /auth/me:
+    get:
+      tags: [Autenticação]
+      summary: Dados do usuário logado
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: Usuário
+          content:
+            application/json:
+              example: { id: 1, name: Ana e Pedro, email: casal@exemplo.com, createdAt: '2026-11-29T12:00:00.000Z' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /auth/password:
+    put:
+      tags: [Autenticação]
+      summary: Troca a senha do casal
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [currentPassword, newPassword]
+              properties:
+                currentPassword: { type: string }
+                newPassword: { type: string, minLength: 8 }
+      responses:
+        '204': { description: Senha alterada }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /admin/dashboard:
+    get:
+      tags: [Painel do casal]
+      summary: Resumo de valores, presentes, confirmações e recados
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: Resumo
+          content:
+            application/json:
+              example:
+                gifts: { confirmedAmount: 1250, pendingAmount: 350, confirmedCount: 4, pendingCount: 1, giftsChosen: 3 }
+                rsvp: { guests: 42, adults: 38, children: 4, attendingResponses: 20, declined: 3, withDietary: 5 }
+                messages: { total: 7, unread: 2 }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /admin/contributions:
+    get:
+      tags: [Painel do casal]
+      summary: Lista os avisos de Pix (presentes escolhidos)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: query
+          name: status
+          schema: { type: string, enum: [pending, confirmed, cancelled] }
+      responses:
+        '200':
+          description: Contribuições
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Contribution' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /admin/contributions/{id}:
+    patch:
+      tags: [Painel do casal]
+      summary: Confirma, cancela ou volta para pendente um aviso de Pix
+      security: [{ bearerAuth: [] }]
+      parameters: [{ $ref: '#/components/parameters/Id' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status]
+              properties:
+                status: { type: string, enum: [pending, confirmed, cancelled] }
+            example: { status: confirmed }
+      responses:
+        '200':
+          description: Contribuição atualizada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Contribution' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /admin/gifts:
+    get:
+      tags: [Painel do casal]
+      summary: Lista todos os presentes (ativos e inativos)
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: Presentes
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/AdminGift' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+    post:
+      tags: [Painel do casal]
+      summary: Cria um presente
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/GiftInput' }
+            example: { title: Jantar romântico, description: Na lua de mel., price: 250, icon: wine }
+      responses:
+        '201':
+          description: Presente criado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdminGift' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /admin/gifts/{id}:
+    patch:
+      tags: [Painel do casal]
+      summary: Edita um presente (campos parciais)
+      security: [{ bearerAuth: [] }]
+      parameters: [{ $ref: '#/components/parameters/Id' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/GiftInput' }
+            example: { price: 300, active: false }
+      responses:
+        '200':
+          description: Presente atualizado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdminGift' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    delete:
+      tags: [Painel do casal]
+      summary: Exclui um presente
+      description: Os avisos de Pix já feitos para ele continuam no histórico (com o título guardado).
+      security: [{ bearerAuth: [] }]
+      parameters: [{ $ref: '#/components/parameters/Id' }]
+      responses:
+        '204': { description: Excluído }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /admin/rsvps:
+    get:
+      tags: [Painel do casal]
+      summary: Lista as confirmações de presença
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: Confirmações
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Rsvp' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /admin/rsvps/export:
+    get:
+      tags: [Painel do casal]
+      summary: Exporta as confirmações em CSV (separador ;)
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: Arquivo CSV
+          content:
+            text/csv:
+              schema: { type: string }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /admin/messages:
+    get:
+      tags: [Painel do casal]
+      summary: Lista os recados dos convidados
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: Recados
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Message' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /admin/messages/{id}:
+    patch:
+      tags: [Painel do casal]
+      summary: Marca um recado como lido ou não lido
+      security: [{ bearerAuth: [] }]
+      parameters: [{ $ref: '#/components/parameters/Id' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [read]
+              properties:
+                read: { type: boolean }
+      responses:
+        '200':
+          description: Recado atualizado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Message' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    delete:
+      tags: [Painel do casal]
+      summary: Exclui um recado
+      security: [{ bearerAuth: [] }]
+      parameters: [{ $ref: '#/components/parameters/Id' }]
+      responses:
+        '204': { description: Excluído }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  parameters:
+    Id:
+      in: path
+      name: id
+      required: true
+      schema: { type: integer, minimum: 1 }
+
+  responses:
+    BadRequest:
+      description: Dados inválidos
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          example:
+            error: Dados inválidos
+            details: [{ field: guestName, message: Informe o nome }]
+    Unauthorized:
+      description: Sem token, token inválido/expirado ou credenciais incorretas
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          example: { error: Token de acesso ausente }
+    NotFound:
+      description: Recurso não encontrado
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          example: { error: Presente não encontrado }
+    TooManyRequests:
+      description: Limite de requisições atingido
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          example: { error: Muitas requisições. Tente novamente em alguns minutos. }
+
+  schemas:
+    Error:
+      type: object
+      properties:
+        error: { type: string }
+        details:
+          type: array
+          items:
+            type: object
+            properties:
+              field: { type: string }
+              message: { type: string }
+
+    PublicGift:
+      type: object
+      properties:
+        id: { type: integer }
+        title: { type: string }
+        description: { type: string }
+        price: { type: number }
+        icon: { type: string }
+
+    AdminGift:
+      allOf:
+        - $ref: '#/components/schemas/PublicGift'
+        - type: object
+          properties:
+            active: { type: boolean }
+            sortOrder: { type: integer }
+            createdAt: { type: string, format: date-time }
+            updatedAt: { type: string, format: date-time }
+
+    GiftInput:
+      type: object
+      properties:
+        title: { type: string, maxLength: 120 }
+        description: { type: string, maxLength: 300 }
+        price: { type: number }
+        icon: { type: string, description: 'pan, wine, boat, home, cup, plane, gift, heart, camera, music' }
+        active: { type: boolean }
+        sortOrder: { type: integer }
+
+    PixCharge:
+      type: object
+      properties:
+        giftId: { type: integer, nullable: true }
+        title: { type: string, example: Jogo de panelas }
+        amount: { type: number, example: 350 }
+        txid: { type: string, example: CAS3F9A1B2C4D5E6F7A8B }
+        payload: { type: string, description: Código Pix copia e cola }
+        qrCode: { type: string, description: 'Imagem PNG em data URL (data:image/png;base64,...)' }
+        receiverName: { type: string, example: Ana Souza }
+
+    Contribution:
+      type: object
+      properties:
+        id: { type: integer }
+        giftId: { type: integer, nullable: true }
+        giftTitle: { type: string }
+        amount: { type: number }
+        guestName: { type: string }
+        guestMessage: { type: string, nullable: true }
+        txid: { type: string, nullable: true }
+        status: { type: string, enum: [pending, confirmed, cancelled] }
+        createdAt: { type: string, format: date-time }
+        confirmedAt: { type: string, format: date-time, nullable: true }
+
+    RsvpInput:
+      type: object
+      required: [name, attending]
+      properties:
+        name: { type: string }
+        phone: { type: string }
+        attending: { type: boolean }
+        adults: { type: integer, minimum: 0 }
+        children: { type: integer, minimum: 0 }
+        dietary: { type: string }
+        notes: { type: string }
+
+    Rsvp:
+      allOf:
+        - $ref: '#/components/schemas/RsvpInput'
+        - type: object
+          properties:
+            id: { type: integer }
+            createdAt: { type: string, format: date-time }
+            updatedAt: { type: string, format: date-time }
+
+    Message:
+      type: object
+      properties:
+        id: { type: integer }
+        author: { type: string }
+        body: { type: string }
+        read: { type: boolean }
+        createdAt: { type: string, format: date-time }

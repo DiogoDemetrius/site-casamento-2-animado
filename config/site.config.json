@@ -1,0 +1,227 @@
+{
+  "casal": {
+    "pessoa1": "Ana",
+    "pessoa2": "Pedro",
+    "monograma": "A&P"
+  },
+  "evento": {
+    "data": "2027-09-12T16:00:00-03:00",
+    "cidade": "Brasília"
+  },
+  "seo": {
+    "titulo": "Ana & Pedro · 12.09.2027",
+    "descricao": "Tudo sobre o nosso casamento: cerimônia, festa, confirmação de presença e lista de presentes."
+  },
+  "tema": {
+    "cores": {
+      "fundo": "#fbfbf8",
+      "superficie": "#f1efe8",
+      "texto": "#1b211e",
+      "textoSuave": "#5f6862",
+      "primaria": "#24372e",
+      "sobrePrimaria": "#f4efe4",
+      "acento": "#b48f58",
+      "linha": "#e2dfd5"
+    },
+    "fontes": {
+      "titulos": "Cormorant Garamond",
+      "texto": "Manrope",
+      "destaque": "Cormorant Garamond",
+      "googleFontsUrl": "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,400&family=Manrope:wght@400;500;600;700&display=swap"
+    }
+  },
+  "imagens": {
+    "capa": "/media/capa.svg"
+  },
+  "textos": {
+    "saudacao": "Vamos nos casar",
+    "rodape": "Obrigado por fazer parte da nossa história."
+  },
+  "historia": [
+    {
+      "data": "Março de 2019",
+      "titulo": "Como nos conhecemos",
+      "texto": "Numa aula de dança que nenhum dos dois queria fazer. Ele pisou no pé dela três vezes; ela riu todas.",
+      "foto": "/media/historia-1.svg"
+    },
+    {
+      "data": "Julho de 2021",
+      "titulo": "O primeiro lar",
+      "texto": "Uma cozinha minúscula, uma planta que insistia em viver e muitos domingos de massa caseira.",
+      "foto": "/media/historia-2.svg"
+    },
+    {
+      "data": "Dezembro de 2025",
+      "titulo": "O pedido",
+      "texto": "No mirante do Lago Paranoá, no fim da tarde. Ele esqueceu o discurso; ela disse sim antes da pergunta.",
+      "foto": "/media/historia-3.svg"
+    }
+  ],
+  "locais": [
+    {
+      "tipo": "Cerimônia",
+      "nome": "Paróquia Nossa Senhora de Fátima",
+      "horario": "16h00",
+      "endereco": "EQS 307/308, Asa Sul, Brasília - DF",
+      "mapaUrl": "https://www.google.com/maps/search/?api=1&query=Igrejinha+Nossa+Senhora+de+F%C3%A1tima+Bras%C3%ADlia",
+      "observacoes": "Chegue às 15h30. Estacionamento gratuito na quadra ao lado."
+    },
+    {
+      "tipo": "Recepção",
+      "nome": "Espaço Jardim do Lago",
+      "horario": "18h00",
+      "endereco": "SHIS QL 10, Lago Sul, Brasília - DF",
+      "mapaUrl": "https://www.google.com/maps/search/?api=1&query=Lago+Sul+Bras%C3%ADlia",
+      "observacoes": "Manobrista sem custo para convidados."
+    }
+  ],
+  "traje": {
+    "titulo": "Esporte fino",
+    "texto": "A festa é ao ar livre, no gramado: prefira saltos grossos. Em setembro a noite costuma esfriar. Pedimos apenas que evitem o branco."
+  },
+  "cronograma": [
+    {
+      "hora": "15h30",
+      "descricao": "Chegada à igreja"
+    },
+    {
+      "hora": "16h00",
+      "descricao": "Cerimônia"
+    },
+    {
+      "hora": "17h15",
+      "descricao": "Fotos com a família e os padrinhos"
+    },
+    {
+      "hora": "18h00",
+      "descricao": "Recepção, jantar e pista aberta"
+    },
+    {
+      "hora": "23h00",
+      "descricao": "Encerramento"
+    }
+  ],
+  "rsvp": {
+    "ativo": true,
+    "prazo": "2027-08-12",
+    "texto": "Sua resposta nos ajuda a preparar tudo com carinho.",
+    "maxAdultos": 6,
+    "maxCriancas": 6,
+    "restricoes": [
+      "Vegetariano",
+      "Vegano",
+      "Sem glúten",
+      "Sem lactose",
+      "Outra (detalhe abaixo)"
+    ]
+  },
+  "presentes": {
+    "texto": "Escolha um presente e pague por Pix: o QR Code já vem com o valor. Se preferir, envie o valor que desejar.",
+    "valorLivre": {
+      "ativo": true,
+      "minimo": 10,
+      "maximo": 50000
+    },
+    "listaInicial": [
+      {
+        "titulo": "Jogo de panelas",
+        "descricao": "Para a gente cozinhar junto.",
+        "valor": 350,
+        "icone": "pan"
+      },
+      {
+        "titulo": "Jantar na lua de mel",
+        "descricao": "Uma noite especial a dois.",
+        "valor": 250,
+        "icone": "wine"
+      },
+      {
+        "titulo": "Passeio de barco",
+        "descricao": "Um dia no mar durante a viagem.",
+        "valor": 400,
+        "icone": "boat"
+      },
+      {
+        "titulo": "Jogo de cama",
+        "descricao": "Para o primeiro lar.",
+        "valor": 280,
+        "icone": "bed"
+      },
+      {
+        "titulo": "Cafeteira",
+        "descricao": "Café da manhã garantido.",
+        "valor": 450,
+        "icone": "cup"
+      },
+      {
+        "titulo": "Cota da passagem",
+        "descricao": "Para voar até a lua de mel.",
+        "valor": 600,
+        "icone": "plane"
+      },
+      {
+        "titulo": "Vinho na viagem",
+        "descricao": "Para brindar a vocês.",
+        "valor": 120,
+        "icone": "wine"
+      },
+      {
+        "titulo": "Ensaio de fotos",
+        "descricao": "Para guardar o primeiro ano.",
+        "valor": 900,
+        "icone": "camera"
+      }
+    ]
+  },
+  "informacoes": [
+    {
+      "titulo": "Hospedagem",
+      "texto": "Hotel na Asa Sul, a 8 minutos da igreja, com tarifa especial pelo código ANAEPEDRO.",
+      "icone": "bed"
+    },
+    {
+      "titulo": "Transporte",
+      "texto": "Do aeroporto à Asa Sul são cerca de 20 minutos por aplicativo. Haverá ponto de embarque na saída da festa.",
+      "icone": "car"
+    },
+    {
+      "titulo": "Beleza",
+      "texto": "Salão parceiro na Asa Sul com horários reservados para convidadas no dia. Agende com antecedência.",
+      "icone": "scissors"
+    },
+    {
+      "titulo": "Dúvidas",
+      "texto": "Fale com a Marina, nossa madrinha. Setembro é seco em Brasília: beba bastante água.",
+      "icone": "chat"
+    }
+  ],
+  "recados": {
+    "ativo": true,
+    "texto": "Escreva algo para os noivos. Só eles vão ler."
+  },
+  "galeria": {
+    "liberadaEm": "2027-09-13",
+    "texto": "Os melhores momentos do nosso dia.",
+    "fotos": []
+  },
+  "contato": {
+    "nome": "Marina",
+    "whatsapp": "(61) 90000-0000"
+  },
+  "imersivo": {
+    "envelope": {
+      "papel": "#efe6d6",
+      "papelInterno": "#d9ccb4",
+      "lacre": "#7a2331",
+      "dica": "Role para abrir o convite",
+      "textoCartao": "têm a alegria de convidar você para o seu casamento"
+    },
+    "bolo": {
+      "ativo": true,
+      "titulo": "Camada por camada",
+      "cobertura": "#f6f1e8",
+      "flores": "#e7b3ad",
+      "final": "E assim, camada por camada, construímos a nossa história."
+    }
+  }
+}

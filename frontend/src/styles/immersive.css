@@ -1,0 +1,600 @@
+/* =========================================================================
+   Layout imersivo: abertura com envelope e história com bolo 3D
+   ========================================================================= */
+
+/* ---------- Abertura (envelope) ---------- */
+.intro {
+  position: relative;
+  height: 420svh; /* comprimento do scroll da animação */
+  background: var(--c-primary);
+}
+
+.intro--static {
+  height: auto;
+}
+
+.intro__stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  isolation: isolate;
+  perspective: 1400px;
+}
+
+.intro--static .intro__stage {
+  position: relative;
+  min-height: 100svh;
+}
+
+.intro__backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(60% 45% at 50% 46%, color-mix(in srgb, var(--c-accent) 26%, transparent), transparent 70%),
+    radial-gradient(120% 90% at 50% 120%, rgb(0 0 0 / 0.45), transparent 60%),
+    var(--c-primary);
+  overflow: hidden;
+}
+
+.intro__backdrop::after {
+  /* grão de papel / filme */
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: 0.22;
+  mix-blend-mode: overlay;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Pétalas flutuando ao fundo */
+.petal {
+  position: absolute;
+  top: -10%;
+  left: calc(6% + var(--i) * 11%);
+  width: 14px;
+  height: 18px;
+  border-radius: 80% 0 80% 0;
+  background: linear-gradient(135deg, #f6d9d3, color-mix(in srgb, var(--c-accent) 50%, #f0c4bb));
+  opacity: 0.55;
+  animation: petal-fall calc(14s + var(--i) * 1.7s) linear infinite;
+  animation-delay: calc(var(--i) * -2.3s);
+}
+
+.petal:nth-child(3n) {
+  width: 10px;
+  height: 13px;
+  opacity: 0.4;
+}
+
+@keyframes petal-fall {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(40px, 55vh, 0) rotate(160deg);
+  }
+  100% {
+    transform: translate3d(-20px, 115vh, 0) rotate(320deg);
+  }
+}
+
+/* Envelope */
+.envelope {
+  --env-w: min(88vw, 560px, 115svh);
+  position: relative;
+  width: var(--env-w);
+  aspect-ratio: 1.42;
+  perspective: 1200px; /* profundidade da aba abrindo */
+  filter: drop-shadow(0 30px 40px rgb(0 0 0 / 0.35));
+  will-change: transform;
+}
+
+.envelope__back {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: 6px;
+  background:
+    radial-gradient(circle at 25% 30%, color-mix(in srgb, var(--c-accent) 18%, transparent) 0 2px, transparent 3px) 0 0 / 22px 22px,
+    radial-gradient(circle at 75% 80%, color-mix(in srgb, var(--c-accent) 14%, transparent) 0 1.5px, transparent 2.5px) 0 0 / 22px 22px,
+    var(--paper-inner);
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.06);
+}
+
+.envelope__flap {
+  position: absolute;
+  inset: 0 0 auto 0;
+  z-index: 5;
+  height: 58%;
+  transform-origin: 50% 0;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.envelope__flap-face {
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  backface-visibility: hidden;
+}
+
+.envelope__flap-face--out {
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.25), transparent 30%),
+    linear-gradient(0deg, rgb(0 0 0 / 0.1), transparent 45%),
+    var(--paper);
+}
+
+.envelope__flap-face--in {
+  transform: rotateX(180deg);
+  background:
+    radial-gradient(circle at 25% 30%, color-mix(in srgb, var(--c-accent) 22%, transparent) 0 2px, transparent 3px) 0 0 / 22px 22px,
+    var(--paper-inner);
+}
+
+.envelope__pocket {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  width: 100%;
+  height: 100%;
+  border-radius: 6px;
+  overflow: visible;
+}
+
+.letter {
+  position: absolute;
+  left: calc((1 - var(--letter-w)) * 50%);
+  top: calc(var(--letter-top) * 100%);
+  z-index: 2;
+  width: calc(var(--letter-w) * 100%);
+  height: calc(var(--letter-h) * 100%);
+  border-radius: 4px;
+  background:
+    linear-gradient(160deg, rgb(255 255 255 / 0.55), transparent 40%),
+    var(--paper);
+  box-shadow:
+    0 1px 0 rgb(255 255 255 / 0.6) inset,
+    0 10px 30px -12px rgb(0 0 0 / 0.35);
+  container-type: inline-size;
+  will-change: transform;
+}
+
+.letter::before {
+  /* moldura fina dourada */
+  content: '';
+  position: absolute;
+  inset: 4.5cqw;
+  border: 1px solid color-mix(in srgb, var(--c-accent) 70%, transparent);
+  outline: 1px solid color-mix(in srgb, var(--c-accent) 30%, transparent);
+  outline-offset: 1cqw;
+}
+
+.letter__content {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 2cqw;
+  padding: 10cqw;
+  text-align: center;
+  color: var(--c-ink);
+}
+
+.letter__mono {
+  font-family: var(--f-title);
+  font-size: 4cqw;
+  letter-spacing: 0.15em;
+  color: var(--c-accent);
+}
+
+.letter__names {
+  font-family: var(--f-title);
+  font-size: 10cqw;
+  font-weight: 300;
+  line-height: 1;
+}
+
+.letter__text {
+  max-width: 30ch;
+  font-size: 3.4cqw;
+  line-height: 1.5;
+  color: var(--c-muted);
+}
+
+.letter__date {
+  margin-top: 1cqw;
+  font-size: 3.2cqw;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--c-accent);
+}
+
+/* Lacre */
+.seal {
+  position: absolute;
+  left: 50%;
+  top: 58%;
+  z-index: 7;
+  width: 21%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  filter: drop-shadow(0 4px 6px rgb(0 0 0 / 0.35));
+}
+
+.seal__half {
+  position: absolute;
+  inset: 0;
+  will-change: transform, opacity;
+}
+
+/* A rachadura em zigue-zague divide o lacre em duas metades */
+.seal__half--left {
+  clip-path: polygon(0 0, 52% 0, 46% 22%, 55% 41%, 45% 60%, 54% 79%, 48% 100%, 0 100%);
+}
+
+.seal__half--right {
+  clip-path: polygon(52% 0, 100% 0, 100% 100%, 48% 100%, 54% 79%, 45% 60%, 55% 41%, 46% 22%);
+}
+
+.seal__art {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.seal__mono {
+  font-family: var(--f-title);
+  font-size: 22px;
+  font-style: italic;
+}
+
+.intro__hint {
+  position: absolute;
+  bottom: calc(28px + env(safe-area-inset-bottom));
+  left: 50%;
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  transform: translateX(-50%);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--c-on-primary) 80%, transparent);
+  white-space: nowrap;
+}
+
+.intro__hint-icon {
+  position: relative;
+  width: 22px;
+  height: 36px;
+  border: 1px solid color-mix(in srgb, var(--c-on-primary) 50%, transparent);
+  border-radius: 999px;
+}
+
+.intro__hint-icon::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 7px;
+  width: 3px;
+  height: 7px;
+  border-radius: 2px;
+  background: var(--c-on-primary);
+  transform: translateX(-50%);
+  animation: scroll-hint 2s var(--ease) infinite;
+}
+
+/* Capa final (o convite expandido) */
+.intro__hero {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(80% 60% at 50% 40%, rgb(255 255 255 / 0.5), transparent 70%),
+    linear-gradient(180deg, transparent 70%, color-mix(in srgb, var(--c-accent) 10%, transparent)),
+    var(--paper);
+  color: var(--c-ink);
+  visibility: hidden;
+  will-change: clip-path;
+}
+
+.intro--static .intro__hero {
+  position: relative;
+  width: 100%;
+  min-height: 100svh;
+  visibility: visible;
+}
+
+.intro__hero::before {
+  content: '';
+  position: absolute;
+  inset: clamp(12px, 3vw, 28px);
+  border: 1px solid color-mix(in srgb, var(--c-accent) 55%, transparent);
+  outline: 1px solid color-mix(in srgb, var(--c-accent) 25%, transparent);
+  outline-offset: -7px;
+  pointer-events: none;
+}
+
+.intro__hero-content {
+  text-align: center;
+  padding-block: 96px;
+}
+
+.intro__eyebrow {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--c-accent);
+}
+
+.intro__names {
+  display: grid;
+  margin: 14px 0 20px;
+  font-size: clamp(56px, 15vw, 132px);
+  font-weight: 300;
+  line-height: 0.95;
+  color: var(--c-primary);
+}
+
+.intro__amp {
+  font-family: var(--f-accent);
+  font-style: italic;
+  font-synthesis: none;
+  font-size: 0.8em;
+  line-height: 1.1;
+  color: var(--c-accent);
+}
+
+.intro__date {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 10px 14px;
+  font-size: 15px;
+  letter-spacing: 0.04em;
+  color: var(--c-muted);
+}
+
+.intro__dot {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--c-accent);
+}
+
+.intro__hero .countdown__unit {
+  border-color: color-mix(in srgb, var(--c-accent) 35%, transparent);
+  background: rgb(255 255 255 / 0.45);
+  color: var(--c-primary);
+}
+
+.intro__hero .countdown__label {
+  color: var(--c-muted);
+  opacity: 1;
+}
+
+/* Menu escondido enquanto o envelope está na tela */
+.navbar--hidden {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-100%);
+}
+
+.navbar {
+  transition:
+    color 0.35s var(--ease),
+    opacity 0.4s var(--ease),
+    transform 0.4s var(--ease);
+}
+
+/* ---------- História com bolo 3D ---------- */
+.cake {
+  position: relative;
+  height: 520svh;
+  background:
+    radial-gradient(90% 60% at 50% 35%, color-mix(in srgb, var(--c-accent) 12%, var(--c-bg)), var(--c-surface) 75%);
+}
+
+.cake__stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+}
+
+.cake__canvas {
+  position: absolute;
+  inset: 0;
+}
+
+.cake__canvas canvas {
+  touch-action: pan-y; /* o dedo continua rolando a página */
+}
+
+.cake__loading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+
+.cake__heading {
+  position: absolute;
+  top: calc(72px + env(safe-area-inset-top));
+  left: 0;
+  right: 0;
+  z-index: 2;
+  text-align: center;
+  pointer-events: none;
+}
+
+.cake__eyebrow {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--c-accent);
+}
+
+.cake__title {
+  margin-top: 6px;
+  font-size: clamp(32px, 7vw, 52px);
+  font-weight: 300;
+}
+
+/* Cartão com o momento da história (embaixo no celular, à esquerda no computador) */
+.cake__story {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  z-index: 2;
+}
+
+.moment {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 14px;
+  align-items: center;
+  padding: 16px;
+  border: 1px solid color-mix(in srgb, var(--c-line) 80%, transparent);
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--c-bg) 84%, transparent);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: var(--shadow-soft);
+  opacity: 0;
+  transform: translateY(16px);
+  transition:
+    opacity 0.5s var(--ease),
+    transform 0.5s var(--ease);
+  pointer-events: none;
+}
+
+.moment.is-active {
+  opacity: 1;
+  transform: none;
+}
+
+.moment--final {
+  grid-template-columns: 1fr;
+  text-align: center;
+}
+
+.moment__photo {
+  width: 64px;
+  height: 80px;
+  border-radius: 999px 999px 8px 8px;
+  object-fit: cover;
+}
+
+.moment__date {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--c-accent);
+}
+
+.moment__title {
+  margin: 2px 0 4px;
+  font-size: 24px;
+}
+
+.moment__text {
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--c-muted);
+}
+
+.moment--final .moment__title {
+  font-size: 26px;
+}
+
+.cake__dots {
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  z-index: 2;
+  display: grid;
+  gap: 10px;
+  transform: translateY(-50%);
+}
+
+.cake__dots span {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--c-ink) 20%, transparent);
+  transition:
+    background-color 0.3s,
+    transform 0.3s;
+}
+
+.cake__dots span.is-active {
+  background: var(--c-accent);
+  transform: scale(1.5);
+}
+
+@media (min-width: 900px) {
+  .cake__story {
+    left: max(4vw, calc((100vw - 1160px) / 2 + 24px));
+    right: auto;
+    top: 50%;
+    bottom: auto;
+    width: 360px;
+  }
+
+  .moment {
+    top: 0;
+    bottom: auto;
+    grid-template-columns: 1fr;
+    padding: 24px;
+    transform: translateY(calc(-50% + 16px));
+  }
+
+  .moment.is-active {
+    transform: translateY(-50%);
+  }
+
+  .moment__photo {
+    width: 100%;
+    height: 180px;
+    border-radius: 999px 999px 10px 10px;
+  }
+
+  .moment__title {
+    font-size: 30px;
+  }
+
+  .moment__text {
+    font-size: 15px;
+  }
+
+  .cake__dots {
+    right: max(4vw, calc((100vw - 1160px) / 2 + 24px));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .petal {
+    animation: none;
+    display: none;
+  }
+}

@@ -21,6 +21,7 @@ export default function EnvelopeIntro({ config, monogram }) {
 
   const sectionRef = useRef(null);
   const refs = {
+    stage: useRef(null),
     hint: useRef(null),
     group: useRef(null),
     back: useRef(null),
@@ -31,6 +32,7 @@ export default function EnvelopeIntro({ config, monogram }) {
     letter: useRef(null),
     letterContent: useRef(null),
     hero: useRef(null),
+    heroFrame: useRef(null),
     heroContent: useRef(null),
   };
   const [staticMode] = useState(prefersReducedMotion);
@@ -44,13 +46,23 @@ export default function EnvelopeIntro({ config, monogram }) {
       const envHeight = () => r.group.offsetHeight;
       // Distância que o convite sobe para sair inteiro do envelope.
       const rise = () => envHeight() * 0.98;
-      // Recorte inicial da capa = tamanho do convite centralizado na tela.
-      const startClip = () => {
-        const w = r.group.offsetWidth * LETTER_WIDTH;
-        const h = envHeight() * LETTER_HEIGHT;
-        const x = Math.max(0, (window.innerWidth - w) / 2);
-        const y = Math.max(0, (window.innerHeight - h) / 2);
-        return `inset(${y}px ${x}px ${y}px ${x}px round 10px)`;
+      /*
+       * Expansão do convite até virar a capa.
+       * Não animamos a string do clip-path (o navegador abrevia "inset(a b a b)" e a interpolação
+       * se perde). Em vez disso, um valor de 0 a 1 é animado e, a cada quadro, o recorte da capa é
+       * calculado a partir da posição REAL do convite na tela: a capa sempre nasce exatamente
+       * em cima dele, em qualquer tamanho de tela.
+       */
+      const reveal = { t: 0 };
+      const applyReveal = () => {
+        const stage = r.stage.getBoundingClientRect();
+        const card = r.letter.getBoundingClientRect();
+        const k = 1 - reveal.t;
+        const top = Math.max(0, card.top - stage.top) * k;
+        const left = Math.max(0, card.left - stage.left) * k;
+        const right = Math.max(0, stage.right - card.right) * k;
+        const bottom = Math.max(0, stage.bottom - card.bottom) * k;
+        r.hero.style.clipPath = `inset(${top.toFixed(2)}px ${right.toFixed(2)}px ${bottom.toFixed(2)}px ${left.toFixed(2)}px round ${(4 * k).toFixed(2)}px)`;
       };
 
       const tl = gsap.timeline({
@@ -64,32 +76,37 @@ export default function EnvelopeIntro({ config, monogram }) {
         },
       });
 
-      tl.set(r.hero, { clipPath: startClip, autoAlpha: 0 }, 0)
+      // Estados iniciais como .set no tempo 0 (e não fromTo): continuam corretos depois de um
+      // refresh do ScrollTrigger (redimensionar a tela, girar o celular).
+      tl.set(r.hero, { autoAlpha: 0 }, 0)
+        .set(r.heroFrame, { autoAlpha: 0 }, 0)
+        .set(r.heroContent.children, { autoAlpha: 0, y: 24 }, 0)
+        .set(r.letterContent, { autoAlpha: 0 }, 0)
         // 1. Dica some e o envelope "respira"
         .to(r.hint, { autoAlpha: 0, y: 12, duration: 0.06 }, 0.02)
         .fromTo(r.group, { scale: 0.94 }, { scale: 1, duration: 0.12, ease: 'power1.out' }, 0)
-        // 2. O lacre quebra em duas metades
-        .to(r.sealLeft, { xPercent: -45, yPercent: 60, rotate: -28, autoAlpha: 0, duration: 0.12, ease: 'power2.in' }, 0.06)
-        .to(r.sealRight, { xPercent: 50, yPercent: 70, rotate: 34, autoAlpha: 0, duration: 0.12, ease: 'power2.in' }, 0.07)
-        // 3. A aba abre (passa para trás do convite quando fica de lado, sem "pulo" visível)
-        .to(r.flap, { rotateX: 180, duration: 0.2, ease: 'power1.inOut' }, 0.14)
+        // 2. O lacre racha e as metades caem
+        .to(r.sealLeft, { xPercent: -40, yPercent: 70, rotate: -24, autoAlpha: 0, duration: 0.12, ease: 'power2.in' }, 0.06)
+        .to(r.sealRight, { xPercent: 45, yPercent: 80, rotate: 30, autoAlpha: 0, duration: 0.12, ease: 'power2.in' }, 0.07)
+        // 3. A aba abre; quando fica de lado (invisível), passa para trás do convite
+        .to(r.flap, { rotateX: 180, duration: 0.2, ease: 'power2.inOut' }, 0.14)
         .set(r.flap, { zIndex: 1 }, 0.24)
-        // 4. O convite sobe e o envelope desce: o convite termina no centro da tela
-        .to(r.group, { y: rise, duration: 0.26, ease: 'power1.inOut' }, 0.34)
-        .to(r.letter, { y: () => -rise(), duration: 0.26, ease: 'power1.inOut' }, 0.34)
+        // 4. O convite sobe e o envelope desce: o convite termina no centro da tela.
+        //    O texto do convite aparece enquanto ele sai do envelope.
+        .to(r.group, { y: rise, duration: 0.26, ease: 'power2.inOut' }, 0.34)
+        .to(r.letter, { y: () => -rise(), duration: 0.26, ease: 'power2.inOut' }, 0.34)
+        .to(r.letterContent, { autoAlpha: 1, duration: 0.1 }, 0.46)
         .set(r.letter, { zIndex: 6 }, 0.6)
-        .to(envelopeParts, { y: () => rise() * 0.6, autoAlpha: 0, duration: 0.14, ease: 'power1.in' }, 0.58)
-        .to(r.letter, { scale: 1.03, duration: 0.06, ease: 'power1.out' }, 0.6)
-        // 5. O convite se expande e vira a capa
-        .set(r.hero, { autoAlpha: 1 }, 0.66)
-        .to(r.hero, { clipPath: 'inset(0px 0px 0px 0px round 0px)', duration: 0.2, ease: 'power2.inOut' }, 0.66)
-        .to(r.letterContent, { autoAlpha: 0, duration: 0.05 }, 0.66)
-        .fromTo(
-          r.heroContent.children,
-          { autoAlpha: 0, y: 24 },
-          { autoAlpha: 1, y: 0, duration: 0.12, stagger: 0.025, ease: 'power2.out' },
-          0.8,
-        );
+        // o envelope sai por baixo da tela (sem transparência, que deixava o papel acinzentado)
+        .to(envelopeParts, { y: () => rise() + window.innerHeight, duration: 0.1, ease: 'power2.in' }, 0.56)
+        .set(envelopeParts, { autoAlpha: 0 }, 0.66)
+        // 5. Pausa curta com o convite inteiro na tela. Depois o texto pequeno dá lugar ao
+        //    texto grande da capa enquanto o papel se expande até cobrir a tela.
+        .to(r.letterContent, { autoAlpha: 0, duration: 0.025 }, 0.67)
+        .set(r.hero, { autoAlpha: 1 }, 0.68)
+        .to(reveal, { t: 1, duration: 0.18, ease: 'power3.inOut', onStart: applyReveal, onUpdate: applyReveal, onReverseComplete: applyReveal }, 0.68)
+        .to(r.heroContent.children, { autoAlpha: 1, y: 0, duration: 0.1, stagger: 0.025, ease: 'power2.out' }, 0.68)
+        .to(r.heroFrame, { autoAlpha: 1, duration: 0.08 }, 0.84);
     }, sectionRef);
 
     return () => ctx.revert();
@@ -112,7 +129,7 @@ export default function EnvelopeIntro({ config, monogram }) {
         '--letter-top': LETTER_TOP,
       }}
     >
-      <div className="intro__stage">
+      <div className="intro__stage" ref={refs.stage}>
         <div className="intro__backdrop" aria-hidden="true">
           {Array.from({ length: 9 }, (_, i) => (
             <span key={i} className="petal" style={{ '--i': i }} />
@@ -167,6 +184,7 @@ export default function EnvelopeIntro({ config, monogram }) {
         )}
 
         <div className="intro__hero" ref={refs.hero}>
+          <div className="intro__hero-frame" ref={refs.heroFrame} aria-hidden="true" />
           <div className="intro__hero-content container" ref={refs.heroContent}>
             <p className="intro__eyebrow">{textos.saudacao}</p>
             <h1 className="intro__names">

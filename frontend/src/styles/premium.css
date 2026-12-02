@@ -560,6 +560,8 @@ body::after {
 }
 
 .gift--free {
+  /* sem .gift__inner aqui: centraliza o ícone (o .gift usa stretch) */
+  align-items: center;
   justify-content: center;
   padding: 40px 26px 30px;
   border: 1px solid color-mix(in srgb, var(--c-accent) 55%, transparent);
